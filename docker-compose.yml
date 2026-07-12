@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-legacy_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in the root .env file}
+      POSTGRES_DB: ${POSTGRES_DB:-legacy_code_alchemist}
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-legacy_user} -d ${POSTGRES_DB:-legacy_code_alchemist}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  migrate:
+    image: legacy-code-alchemist-backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-legacy_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in the root .env file}@db:5432/${POSTGRES_DB:-legacy_code_alchemist}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: alembic upgrade head
+
+  api:
+    image: legacy-code-alchemist-backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-legacy_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in the root .env file}@db:5432/${POSTGRES_DB:-legacy_code_alchemist}
+    ports:
+      - "${API_HOST_PORT:-8000}:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  postgres_data:
