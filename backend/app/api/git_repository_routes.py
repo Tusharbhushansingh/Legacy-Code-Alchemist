@@ -6,6 +6,7 @@ from app.schemas.git_repository import (
     GitRepositoryCreate,
     GitRepositoryResponse,
 )
+from app.services.git_clone_service import GitCloneService
 from app.services.git_repository_service import GitRepositoryService
 
 router = APIRouter(
@@ -55,6 +56,20 @@ def get_repository(
     db: Session = Depends(get_db)
 ):
     return GitRepositoryService.get_repository(
+        db,
+        repository_id
+    )
+
+
+@router.post(
+    "/repositories/{repository_id}/clone",
+    response_model=GitRepositoryResponse
+)
+def clone_repository(
+    repository_id: int,
+    db: Session = Depends(get_db)
+):
+    return GitCloneService.clone_repository(
         db,
         repository_id
     )

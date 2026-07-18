@@ -59,3 +59,20 @@ class GitRepositoryRepository:
             )
             .first()
         )
+
+    @staticmethod
+    def update_clone_state(
+        db: Session,
+        repository: GitRepository,
+        status: str,
+        local_path: str | None = None
+    ):
+        repository.status = status
+
+        if local_path is not None:
+            repository.local_path = local_path
+
+        db.commit()
+        db.refresh(repository)
+
+        return repository
