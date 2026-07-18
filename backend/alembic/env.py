@@ -36,6 +36,7 @@ if config.config_file_name is not None:
 from app.database import Base  # noqa: E402
 from app.models.git_repository import GitRepository  # noqa: E402, F401
 from app.models.project import Project  # noqa: E402, F401
+from app.models.source_file import SourceFile  # noqa: E402, F401
 
 target_metadata = Base.metadata
 

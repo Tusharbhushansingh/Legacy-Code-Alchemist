@@ -76,3 +76,16 @@ class GitRepositoryRepository:
         db.refresh(repository)
 
         return repository
+
+    @staticmethod
+    def update_status(
+        db: Session,
+        repository: GitRepository,
+        status: str
+    ):
+        repository.status = status
+
+        db.commit()
+        db.refresh(repository)
+
+        return repository
